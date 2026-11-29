@@ -1,8 +1,12 @@
 <div data-controller="character-details characters-images"
-     data-action="character-facts:count-changed->character-details#updateFactsCountBadge"
-     data-character-details-current-section-value="<%= default_section %>">
+     data-action="input->character-details#updateActions change->character-details#updateActions
+                  avatar-input:changed->character-details#updateActions characters-images:changed->character-details#updateActions
+                  instructions:changed->character-details#updateActions character-facts:count-changed->character-details#updateFactsCountBadge"
+     data-character-details-current-section-value="<%= default_section %>"
+     data-character-details-discard-message-value="<%= t(:confirm_discard_character_changes) %>"
+     data-character-details-reset-url-value="<%= edit_character_path(character) %>">
   <%= helpers.simple_form_for character,
-                              html: { multipart: true } do |f| %>
+                              html: { multipart: true, data: { character_details_target: "form" } } do |f| %>
     <section class="flex flex-col md:flex-row md:items-start md:justify-between gap-5 px-5 pt-7 pb-2">
       <div class="flex min-w-0 grow items-start gap-4">
         <%= component :ui__avatar_input,
@@ -88,7 +92,10 @@
       </div>
 
       <% if editable? %>
-        <%= f.submit t(:label_save), class: "btn btn-primary shrink-0" %>
+        <div class="flex shrink-0 flex-wrap gap-2" data-character-details-target="actions" hidden>
+          <button type="button" class="btn btn-ghost" data-action="click->character-details#discardChanges"><%= t(:label_cancel) %></button>
+          <%= f.submit t(:label_save), class: "btn btn-primary", disabled: true, data: { character_details_target: "save" } %>
+        </div>
       <% end %>
     </section>
 

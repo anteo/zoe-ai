@@ -89,6 +89,7 @@ ru:
   confirm_delete_chat: Удалить этот чат?
   confirm_delete_message: Удалить это сообщение и все последующие?
   confirm_delete_mcp_server: Удалить этот MCP сервер?
+  confirm_discard_character_changes: Закрыть карточку персонажа без сохранения изменений?
   confirm_logout: Выйти из аккаунта?
   confirm_unshare_character: Убрать этого общего персонажа из вашего списка?
   date:

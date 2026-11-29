@@ -89,6 +89,7 @@ en:
   confirm_delete_chat: Delete this chat?
   confirm_delete_message: Delete this message and all subsequent ones?
   confirm_delete_mcp_server: Delete this MCP server?
+  confirm_discard_character_changes: Close the character editor without saving your changes?
   confirm_logout: Logout from your account?
   confirm_unshare_character: Remove this shared character from your list?
   date:

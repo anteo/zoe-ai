@@ -28,7 +28,7 @@ export default class extends Controller {
     }
 
     event?.preventDefault()
-    this.closeModal()
+    this.closeModal(event?.type === "app-modal:close")
   }
 
   backdropClick(event) {
@@ -55,18 +55,21 @@ export default class extends Controller {
     }
   }
 
-  async closeModal() {
+  async closeModal(afterServerAction = false) {
     if (this.closing) return
+    const draft = this.element.querySelector("[data-unsaved-changes]")
+    if (!afterServerAction && draft?.querySelector("form[aria-busy='true']")) return
     this.closing = true
 
-    this.element.classList.remove("modal-open")
     try {
-      this.element.close()
-    } catch (_) {
-    }
+      if (!afterServerAction && draft && !(await window.Turbo.config.forms.confirm(draft.dataset.unsavedChanges))) return
 
-    await this.removeWrapper()
-    this.closing = false
+      this.element.classList.remove("modal-open")
+      this.element.close()
+      await this.removeWrapper()
+    } finally {
+      this.closing = false
+    }
   }
 
   async removeWrapper() {

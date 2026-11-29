@@ -58,6 +58,7 @@ export default class extends Controller {
     this.pendingFile = null
     this.cleanupSourceObjectUrl()
     this.removeActiveDialog()
+    this.dispatch("changed")
   }
 
   mountDialog() {
@@ -126,6 +127,7 @@ export default class extends Controller {
     this.setRemoveButtonVisible(false)
     this.replaceInputFiles([])
     this.restoreFallbackPreview()
+    this.dispatch("changed")
   }
 
   updatePreview(file) {

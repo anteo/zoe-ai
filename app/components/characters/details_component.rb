@@ -74,7 +74,8 @@ module Characters
     end
 
     def default_section
-      sections.first.section_key
+      section = sections.find { |item| item.section_key == helpers.params[:section] }
+      (section || sections.first).section_key
     end
   end
 end

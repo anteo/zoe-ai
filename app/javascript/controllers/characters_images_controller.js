@@ -44,6 +44,7 @@ export default class extends Controller {
     const newImageIndex = card.dataset.newImageIndex
     if (newImageIndex) {
       this.removeNewImageCard(card, newImageIndex)
+      this.dispatch("changed")
       return
     }
 
@@ -55,6 +56,7 @@ export default class extends Controller {
 
     card.classList.toggle("opacity-40", shouldRemove)
     this.updateCountBadge()
+    this.dispatch("changed")
   }
 
   initializeImageCards() {
@@ -105,6 +107,7 @@ export default class extends Controller {
     destroyInput.value = "0"
 
     this.applyFieldIndex(descriptionInput, id)
+    descriptionInput.defaultValue = image.description || ""
     descriptionInput.value = image.description || ""
 
     return card

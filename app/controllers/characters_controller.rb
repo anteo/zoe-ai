@@ -26,7 +26,11 @@ class CharactersController < ApplicationController
   end
 
   def edit
-    render_modal
+    if turbo_frame_request_id == helpers.dom_id(@character, :editor)
+      render layout: false
+    else
+      render_modal
+    end
   end
 
   def section
@@ -36,9 +40,16 @@ class CharactersController < ApplicationController
 
   def update
     return head(:forbidden) unless @character.editable_by?(current_user)
+    return if update_character!
 
-    unless update_character!
-      render :edit, status: :unprocessable_entity
+    respond_to do |format|
+      format.turbo_stream do
+        alerts = helpers.turbo_stream_flash_alerts(
+          messages: { alert: @character.errors.full_messages.to_sentence }, target: turbo_frame_request_id
+        )
+        render turbo_stream: alerts, status: :unprocessable_entity
+      end
+      format.html { render :edit, status: :unprocessable_entity }
     end
   end
 

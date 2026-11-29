@@ -53,12 +53,11 @@ export default class extends Controller {
     if (hasPersistedInstruction && destroyInput) {
       destroyInput.value = "1"
       instructionItem.classList.add("hidden")
-      this.updateCountBadge()
-      return
+    } else {
+      instructionItem.remove()
     }
-
-    instructionItem.remove()
     this.updateCountBadge()
+    this.dispatch("changed")
   }
 
   addInstruction() {
@@ -88,6 +87,7 @@ export default class extends Controller {
     const destroyInput = fragment.querySelector("input[name*='[_destroy]']")
 
     this.applyFieldIndex(contentInput, index)
+    if (instruction.id) contentInput.defaultValue = instruction.content || ""
     contentInput.value = instruction.content || ""
 
     if (idInput) {
