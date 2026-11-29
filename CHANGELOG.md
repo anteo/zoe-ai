@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.8.1](https://github.com/anteo/zoe-ai/compare/v1.8.0...v1.8.1) (2026-11-29)
+
+### Features
+
+* **characters:** make pending deletions reversible ([65d5ff9](https://github.com/anteo/zoe-ai/commit/65d5ff92bb6b722ec38275bf719ce6723866c481))
+
+### Bug Fixes
+
+* **agents:** answer delegated requests directly ([1eea504](https://github.com/anteo/zoe-ai/commit/1eea504c1c05338b2b04f306891b564bf4fff4c3))
+* **agents:** resume Zoe replies in the original chat context ([5e986f4](https://github.com/anteo/zoe-ai/commit/5e986f48da29f671cca9ac41f329f5f9347b8b03))
+* **characters:** guard unsaved editor changes ([f758ddf](https://github.com/anteo/zoe-ai/commit/f758ddf44ff0523d39d6ab0a08b24590d1582d86))
+* **chat:** shorten agent task previews ([580e690](https://github.com/anteo/zoe-ai/commit/580e6905e7e2b1f0c74d8a1ed003c3dcf93ded06))
+* **seeds:** preserve existing character settings ([ed2b290](https://github.com/anteo/zoe-ai/commit/ed2b290f01444c2a0432e851a39950c36958f4b4))
+
 ## [1.8.0](https://github.com/anteo/zoe-ai/compare/v1.7.0...v1.8.0) (2026-11-28)
 
 ### Features
