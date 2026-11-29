@@ -80,7 +80,10 @@ class Chat < ApplicationRecord
   end
 
   def messages_association
-    messages.preload(:attachments_blobs, :tool_calls, :parent_tool_call, :model)
+    scope = messages.preload(:attachments_blobs, :tool_calls, :parent_tool_call, :model)
+    return scope unless @llm_context_message_id
+
+    scope.where(Message[:role].eq("system").or(Message[:id].lteq(@llm_context_message_id)))
   end
 
   def instructions
@@ -195,6 +198,20 @@ class Chat < ApplicationRecord
     super
   end
 
+  def with_llm_context_through(message_id)
+    previous = @llm_context_message_id
+    @llm_context_message_id = message_id
+    yield
+  ensure
+    @llm_context_message_id = previous
+  end
+
+  def with_instructions(...)
+    return with_runtime_instructions(...) if @llm_context_message_id
+
+    super
+  end
+
   def resolved_model
     resolve_model_from_strings
     model
@@ -257,7 +274,13 @@ class Chat < ApplicationRecord
     [ content_text, attachments || [], content_raw ]
   end
 
+  def persist_new_message
+    super unless @llm_context_message_id
+  end
+
   def persist_message_completion(message)
+    return if @llm_context_message_id
+
     super
 
     return unless @message&.assistant?

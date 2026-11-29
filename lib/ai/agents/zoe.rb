@@ -20,6 +20,16 @@ module AI
         items
       end
       instructions
+
+      class << self
+        private
+
+        def apply_tools(llm_chat, runtime)
+          return if runtime.try(:reply_only)
+
+          super
+        end
+      end
     end
   end
 end

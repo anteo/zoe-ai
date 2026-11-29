@@ -40,6 +40,9 @@ class DelegateTaskTest < ActiveSupport::TestCase
 
   test "queues a workspace delegation and polls it after a newer chat message" do
     @chat.user.update!(admin: true)
+    model = Model.create!(model_id: "test-model", provider: "test", name: "Test model")
+    @chat.update_column(:model_id, model.id)
+    @chat.messages.create!(role: "system", content: "Speak in Zoe's usual voice.")
     connect_workspace_runner
     trigger = @chat.messages.create!(role: "user", content: "Run a long task")
     @chat.agent_run_trigger_message_id = trigger.id
@@ -79,10 +82,24 @@ class DelegateTaskTest < ActiveSupport::TestCase
           assert_equal [:poll, { run_id: "runner-1", after: 1 }], calls.last
           assert_equal [:start, :poll], calls.map(&:first)
 
-          assert_difference -> { @chat.messages.where(role: "assistant").count }, 1 do
-            perform_enqueued_jobs(only: ReportAgentRunJob)
+          with_provider(assistant_message("The deployment is complete.")) do |provider|
+            assert_difference -> { @chat.messages.count }, 1 do
+              perform_enqueued_jobs(only: ReportAgentRunJob)
+            end
+
+            request = provider.requests.sole
+            assert_empty request.fetch(:tools)
+            messages = request.fetch(:messages)
+            assert_match(/\ASpeak in Zoe's usual voice\./, messages.first.content)
+            assert_match(/Run a long task/, messages[-2].content)
+            refute messages.any? { |message| message.content.to_s.include?(newer.content) }
+            event = JSON.parse(messages.last.content)
+            assert_equal trigger.id, event.fetch("trigger_message_id")
+            assert_equal trigger.content, event.fetch("original_request")
+            assert_equal run.result, event.fetch("result")
           end
           reply = @chat.messages.where(role: "assistant").order(:id).last
+          assert_equal "The deployment is complete.", reply.content
           assert_operator reply.id, :>, newer.id
           refute reply.memorize?
           assert run.reload.reported_at
