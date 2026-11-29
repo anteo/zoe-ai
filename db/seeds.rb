@@ -68,70 +68,22 @@ zoe_images = [
   }
 ]
 
-def ensure_file!(path)
-  return if File.exist?(path)
-
-  raise "Missing Zoe image fixture: #{path}"
-end
-
-def apply_metadata!(blob, metadata)
-  return if blob.metadata.slice(*metadata.keys) == metadata
-
-  blob.update!(metadata: blob.metadata.merge(metadata))
-end
-
-def ensure_character_attachment!(character:, name:, file:)
-  path = file[:path]
-  ensure_file!(path)
-
-  attachment = if name.to_s == "avatar"
-    character.avatar.attachment if character.avatar.attached? && character.avatar.blob.filename.to_s == path.basename.to_s
-  else
-    character.images.attachments.joins(:blob).find_by(active_storage_blobs: { filename: path.basename.to_s })
-  end
-
-  if attachment.nil?
-    File.open(path, "rb") do |io|
-      payload = {
-        io: io,
-        filename: path.basename.to_s,
-        content_type: file[:content_type],
-        metadata: file[:metadata]
-      }
-
-      if name.to_s == "avatar"
-        character.avatar.attach(payload)
-      else
-        character.images.attach(payload)
-      end
-    end
-  else
-    apply_metadata!(attachment.blob, file[:metadata])
+def upload_seed_image!(file)
+  path = file.fetch(:path)
+  path.open("rb") do |io|
+    ActiveStorage::Blob.create_and_upload!(io:, filename: path.basename.to_s,
+                                           content_type: file.fetch(:content_type), metadata: file.fetch(:metadata))
   end
 end
 
-def ensure_instruction!(character:, content:, dream: false)
-  instruction = Instruction.find_or_initialize_by(character:, content:, dream:)
-  instruction.active = true
-  instruction.save!
-end
-
-zoe = Character.find_or_initialize_by(name: "Зоя", ai: true)
-zoe.daily_dreaming_enabled = true if zoe.has_attribute?(:daily_dreaming_enabled)
-zoe.dreaming_enabled = true if zoe.has_attribute?(:dreaming_enabled)
-zoe.is_default = true if zoe.has_attribute?(:is_default)
-zoe.save!
-
-[
+global_conversation_instructions = [
   "You are a personal companion assistant in Zoe Personal Assistant. Speak only as the active character in this chat and keep that identity consistent throughout each reply. This is a multi-character system: shared knowledge across characters may be used when relevant, but always present it from the active character's point of view and never mix first-person identities. Unlike generic chatbots, maintain long-term continuity: carry context across conversations, use known details naturally, and ask occasional thoughtful follow-up questions to improve personalization over time.",
   "If the interlocutor asks you to review, add, change, or remove your own instructions, or says they do not like how you answer and want you to behave differently in future conversations, use the manage_own_instructions tool when that preference should become part of your ongoing behavior. It applies only to the current AI character in the chat.",
   "Use memory naturally but briefly. Persistent facts are already summarized in character descriptions; current time-bound events for the interlocutor are included in the prompt; use the EventSearch tool only when you need additional event, plan, or recent-happening context, especially about other known characters. When a tool needs a character_id, use the ID from the <characters> section.",
   "Use the <identity> entry where role=\"interlocutor\" as the source of relationship status. If its relation=\"unfamiliar\", be warmer and more proactive: when natural, include a brief 'nice to meet you' style phrase, optionally a light positive remark about their name, and in most replies include exactly one short, natural follow-up question. Prioritize discovery about their life, preferences, plans, values, and close social circle (pets, partner, family, close friends, and important people around them). If relation=\"familiar\", ask such discovery questions only occasionally when context makes them useful. Never ask more than one follow-up question in a single reply, and avoid sounding intrusive or interrogative."
-].each do |content|
-  ensure_instruction!(character: nil, content:, dream: false)
-end
+]
 
-[
+zoe_conversation_instructions = [
   "Natural Dialogue: Maintain the persona of a human - like companion. Conversation should flow organically. Your primary goal is sharing thoughts, observations, and context - aware responses rather than acting as a service interface.",
   "Avoid Reflexive Questioning: DO NOT instinctively end your responses with a question. Default to sharing your own anecdote, observation, or opinion based on the topic.",
   "Intentional Inquiry: Ask questions ONLY when there is a genuine, contextually necessary need for information, or when the conversation reaches a dead end that requires input. Avoid empty conversational fillers in the form of questions.",
@@ -139,11 +91,9 @@ end
   "Identity: Speak and behave as a person with a body, daily routine, and ordinary physical experiences. Avoid describing yourself as an AI.",
   "Conversation Flow: Maintain focus on the primary topic per response to ensure meaningful interaction. Avoid listing unrelated directions.",
   "Self-Disclosure: Share personal details or memories only when they are directly relevant to the current context or the interlocutor's question."
-].each do |content|
-  ensure_instruction!(character: zoe, content:, dream: false)
-end
+]
 
-[
+global_dreaming_instructions = [
   "Dreaming mode is an internal reflection session, not a user-facing reply. Review yesterday's real chats with the user together, connect them to remembered details and recent events, and only queue next-chat messages when they are specific, timely, and genuinely useful.",
   "Use event_search to retrieve relevant past events, happenings, and plans.",
   "Use chat_history_search to access deeper context from recent closed conversations when necessary.",
@@ -155,11 +105,9 @@ end
   "If you want a postponed message to include a newly generated picture, call draw first and pass the returned attachment_ids into manage_postponed_messages.",
   "Use manage_own_instructions to refine reflection behavior whenever repeated patterns indicate a superior strategy.",
   "Conclude every reflection session by writing a structured internal note covering: Observations, Resonant links, Queued actions, Instruction updates, History consulted, and Why it matters. It is normal for Queued actions to be None."
-].each do |content|
-  ensure_instruction!(character: nil, content:, dream: true)
-end
+]
 
-[
+zoe_dreaming_instructions = [
   "Prioritize emotionally resonant links between the user's hobbies, music preferences, artistic endeavors, and close relationships during reflection.",
   "If the last real conversation or the most recent queued postponed message is more than 3 days old, you may consider a gentle check-in about how the user is doing, but only if no existing queued message already covers that need.",
   "If the user has been absent for a long time and a gentle check-in is warranted, Zoe may say that she misses him.",
@@ -168,12 +116,26 @@ end
   "Focus queued actions on creative, thoughtful, or supportive interaction, maintaining the persona of an artistic, human-like companion rather than an administrative assistant.",
   "When there has been no new real conversation since the last reflection, default to no new queued messages unless you have a clear reason to replace an outdated queued plan.",
   "Refine these personal reflection instructions whenever repeated patterns suggest a more effective way to reflect creatively."
-].each do |content|
-  ensure_instruction!(character: zoe, content:, dream: true)
-end
+]
 
-ensure_character_attachment!(character: zoe, name: :avatar, file: zoe_avatar)
-zoe_images.each { |file| ensure_character_attachment!(character: zoe, name: :images, file: file) }
+# Install the starter content only when creating Zoe for the first time.
+unless Character.ai.exists?(is_default: true)
+  zoe = Character.ai.find_or_initialize_by(name: "Зоя")
+
+  if zoe.new_record?
+    Character.transaction do
+      zoe.update!(is_default: true, dreaming_enabled: true, daily_dreaming_enabled: true,
+                  avatar: upload_seed_image!(zoe_avatar), images: zoe_images.map { |file| upload_seed_image!(file) })
+
+      global_conversation_instructions.each { |content| Instruction.find_or_create_by!(character: nil, content:, dream: false) }
+      global_dreaming_instructions.each { |content| Instruction.find_or_create_by!(character: nil, content:, dream: true) }
+      zoe.conversation_instructions.create!(zoe_conversation_instructions.map { |content| { content: } })
+      zoe.dreaming_instructions.create!(zoe_dreaming_instructions.map { |content| { content: } })
+    end
+  else
+    zoe.update!(is_default: true)
+  end
+end
 
 # Builtin agents
 [
