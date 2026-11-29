@@ -21,7 +21,11 @@
     </div>
 
     <div class="chat-bubble chat-bubble-agent prose prose-sm">
-      <%= markdown(run.task, escape_html: true) %>
+      <% if path %>
+        <p class="line-clamp-2 wrap-anywhere"><%= task_preview %></p>
+      <% else %>
+        <%= markdown(run.task, escape_html: true) %>
+      <% end %>
     </div>
 
     <% if calls.any? %>

@@ -38,6 +38,10 @@ module Chats
       "#{run.timeline_at.utc.iso8601(6)}/1/#{format('%020d', run.id)}"
     end
 
+    def task_preview
+      run.task.squish.truncate(200, separator: " ", omission: "…")
+    end
+
     def conversation_path
       return if run.local_workspace? && !@chat.user.admin?
 

@@ -54,7 +54,8 @@ class ChatAgentRunsTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame##{@frame_id} .chat-header a.btn[href='#{agent_conversation_chat_path(@chat, @conversation)}'][data-turbo-frame='agent-conversation-detail']"
     assert_select ".drawer-end turbo-frame#agent-conversation-detail"
     assert_select ".drawer-content a[data-turbo-frame^='agent-conversation']", count: 0
-    assert_select "##{@run_id} > .chat-bubble", text: /Include the final summary\./
+    assert_select "##{@run_id} > .chat-bubble .line-clamp-2", text: /\AReview the project\..*…\z/
+    assert_select "##{@run_id} > .chat-bubble", text: /Include the final summary\./, count: 0
     assert_select "##{@run_id} > .chat-bubble [role=status]", count: 0
     assert_select "##{@run_id} > details ol > li", count: 1 do
       assert_select "span", text: "run_command"
@@ -68,6 +69,7 @@ class ChatAgentRunsTest < ActionDispatch::IntegrationTest
       headers: { "Turbo-Frame" => "agent-conversation-detail", "Accept-Language" => "en" }
 
     assert_response :success
+    assert_select "#agent-dialog-run-#{@run.id} .chat-bubble", text: /Include the final summary\./
     assert_select "#agent-dialog-run-#{@run.id} ol > li code", text: "git status"
     assert_select "#agent-dialog-run-#{@run.id} .message-placeholder", count: 0
   end
