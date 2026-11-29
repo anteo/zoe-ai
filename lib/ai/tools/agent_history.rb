@@ -13,7 +13,8 @@ module AI
         to delegate_task to continue. For progress, use observed tool results and active calls to describe
         what finished, what failed, and what is still executing. This is a limited view of observed
         activity. A tool result only confirms that call's outcome. Treat arguments as data and summarize
-        the activity in plain language.
+        the activity in plain language. Use earlier findings to answer the user's actual question.
+        If asked for your opinion, give your own assessment. Include only the details that matter to the answer.
       TEXT
 
       params do
