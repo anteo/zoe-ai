@@ -39,25 +39,31 @@ export default class extends Controller {
     this.addInstruction()
   }
 
-  removeInstruction(event) {
+  toggleInstructionRemoval(event) {
     event.preventDefault()
     event.stopPropagation()
 
     const instructionItem = event.currentTarget.closest("li")
     if (!instructionItem) return
 
-    const idInput = instructionItem.querySelector("input[name*='[id]']")
-    const destroyInput = instructionItem.querySelector("input[name*='[_destroy]']")
-    const hasPersistedInstruction = idInput && idInput.value.trim() !== ""
-
-    if (hasPersistedInstruction && destroyInput) {
-      destroyInput.value = "1"
-      instructionItem.classList.add("hidden")
-    } else {
-      instructionItem.remove()
-    }
+    this.setInstructionDeleted(instructionItem, instructionItem.dataset.deleted !== "true")
     this.updateCountBadge()
     this.dispatch("changed")
+  }
+
+  setInstructionDeleted(instructionItem, deleted) {
+    const destroyInput = instructionItem.querySelector("input[name*='[_destroy]']")
+    const idInput = instructionItem.querySelector("input[name*='[id]']")
+    const button = instructionItem.querySelector("button")
+
+    destroyInput.value = deleted ? "1" : "0"
+    instructionItem.dataset.deleted = deleted ? "true" : "false"
+    instructionItem.classList.toggle("opacity-40", deleted)
+    button.setAttribute("aria-label", deleted ? button.dataset.restoreLabel : button.dataset.removeLabel)
+
+    if (!idInput.value) {
+      instructionItem.querySelectorAll("[name]").forEach((field) => { field.disabled = deleted })
+    }
   }
 
   addInstruction() {
@@ -95,14 +101,8 @@ export default class extends Controller {
       idInput.value = instruction.id || ""
     }
 
-    if (destroyInput) {
-      this.applyFieldIndex(destroyInput, index)
-      destroyInput.value = instruction._destroy || "0"
-    }
-
-    if (instructionItem && destroyInput?.value === "1") {
-      instructionItem.classList.add("hidden")
-    }
+    this.applyFieldIndex(destroyInput, index)
+    this.setInstructionDeleted(instructionItem, instruction._destroy === "1")
 
     this.instructionsTarget.appendChild(fragment)
   }

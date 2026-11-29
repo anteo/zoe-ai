@@ -203,6 +203,9 @@ ru:
   label_remove_avatar: Удалить аватар
   label_remove_instruction: Удалить инструкцию
   label_resend: Отправить повторно
+  label_restore_fact: Восстановить факт
+  label_restore_image: Восстановить изображение
+  label_restore_instruction: Восстановить инструкцию
   label_save: Сохранить
   label_send: Отправить
   label_send_reset_instructions: Отправить инструкцию по сбросу

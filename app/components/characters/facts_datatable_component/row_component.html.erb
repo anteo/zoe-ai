@@ -1,5 +1,5 @@
 <tr id="<%= row_id %>"
-    class="text-center"
+    class="group/fact text-center"
     data-character-facts-target="row"
     data-fact-id="<%= fact.id %>"
     data-original-content="<%= fact.content %>"
@@ -43,10 +43,14 @@
   <% if editable? %>
     <td>
       <button type="button"
-              class="btn btn-ghost btn-xs btn-square text-error"
+              class="btn btn-ghost btn-xs btn-square"
               title="<%= t(:label_delete) %>"
+              aria-label="<%= t(:label_delete) %>"
+              data-remove-label="<%= t(:label_delete) %>"
+              data-restore-label="<%= t(:label_restore_fact) %>"
               data-action="click->character-facts#toggleDelete">
-        <span class="icon-[lucide--trash-2] h-4 w-4"></span>
+        <span class="icon-[lucide--trash-2] size-4 text-error group-data-[deleted=true]/fact:hidden" aria-hidden="true"></span>
+        <span class="icon-[lucide--undo-2] hidden size-4 group-data-[deleted=true]/fact:block" aria-hidden="true"></span>
       </button>
     </td>
   <% end %>

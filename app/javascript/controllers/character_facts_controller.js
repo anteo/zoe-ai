@@ -53,8 +53,16 @@ export default class extends Controller {
   }
 
   applyRowState(row) {
-    row.classList.toggle("opacity-40", this.deleted(row))
-    row.classList.toggle("line-through", this.deleted(row))
+    const deleted = this.deleted(row)
+    row.classList.toggle("opacity-40", deleted)
+    row.classList.toggle("line-through", deleted)
+
+    const button = row.querySelector("[data-restore-label]")
+    if (!button) return
+
+    const label = deleted ? button.dataset.restoreLabel : button.dataset.removeLabel
+    button.title = label
+    button.setAttribute("aria-label", label)
   }
 
   contentInput(row) {

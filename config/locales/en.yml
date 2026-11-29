@@ -203,6 +203,9 @@ en:
   label_remove_avatar: Remove avatar
   label_remove_instruction: Remove instruction
   label_resend: Resend
+  label_restore_fact: Restore fact
+  label_restore_image: Restore image
+  label_restore_instruction: Restore instruction
   label_save: Save
   label_send: Send
   label_send_reset_instructions: Send reset instructions

@@ -54,7 +54,14 @@ export default class extends Controller {
     const shouldRemove = removeInput.value !== "1"
     removeInput.value = shouldRemove ? "1" : "0"
 
+    card.dataset.deleted = shouldRemove ? "true" : "false"
     card.classList.toggle("opacity-40", shouldRemove)
+
+    const button = event.currentTarget
+    const label = shouldRemove ? button.dataset.restoreLabel : button.dataset.removeLabel
+    button.title = label
+    button.setAttribute("aria-label", label)
+
     this.updateCountBadge()
     this.dispatch("changed")
   }

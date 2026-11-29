@@ -46,7 +46,7 @@
 
 <% if editable %>
   <template data-characters-images-target="imageCardTemplate">
-    <article class="flex min-h-0 flex-col overflow-hidden rounded-[1.5rem] border border-base-300 bg-base-100 shadow-md transition"
+    <article class="group/image flex min-h-0 flex-col overflow-hidden rounded-[1.5rem] border border-base-300 bg-base-100 shadow-md transition"
              data-character-image-card>
       <div class="relative flex-1">
         <a class="inline-block w-full"
@@ -59,8 +59,12 @@
         <button type="button"
                 class="btn btn-circle btn-sm absolute right-3 top-3 border-none bg-base-100/90"
                 data-action="click->characters-images#toggleImageRemoval"
+                data-remove-label="<%= t(:label_delete) %>"
+                data-restore-label="<%= t(:label_restore_image) %>"
+                aria-label="<%= t(:label_delete) %>"
                 title="<%= t(:label_delete) %>">
-          <span class="icon-[lucide--trash-2] h-4 w-4"></span>
+          <span class="icon-[lucide--trash-2] size-4 group-data-[deleted=true]/image:hidden" aria-hidden="true"></span>
+          <span class="icon-[lucide--undo-2] hidden size-4 group-data-[deleted=true]/image:block" aria-hidden="true"></span>
         </button>
       </div>
 
